@@ -1,0 +1,15 @@
+{
+  "enabled": false,
+  "exportFailureContext": true,
+  "captureDomSnapshot": true,
+  "outputDir": "test-results/genai",
+  "provider": "stub",
+  "apiKeyRef": "GENAI_API_KEY",
+  "model": "",
+  "features": {
+    "failureAnalysis": true,
+    "locatorSuggestions": false,
+    "testGeneration": false,
+    "selfHealingLocators": false
+  }
+}

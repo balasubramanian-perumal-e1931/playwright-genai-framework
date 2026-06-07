@@ -1,0 +1,49 @@
+{
+  "name": "playwright-genai-framework",
+  "version": "1.0.0",
+  "description": "Scalable Playwright + TypeScript test framework template for UI and API testing",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --project=ui-chromium",
+    "test:api": "playwright test --project=api",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep @regression",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "report": "playwright show-report",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write \"**/*.{ts,json,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,json,md}\"",
+    "log:tokens": "node scripts/log-token-session.js",
+    "genai": "tsx lib/genai/cli/index.ts",
+    "genai:status": "tsx lib/genai/cli/index.ts status"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "e2e",
+    "api-testing",
+    "test-automation"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.15.0",
+    "@typescript-eslint/eslint-plugin": "^8.32.0",
+    "@typescript-eslint/parser": "^8.32.0",
+    "ajv": "^8.17.1",
+    "dotenv": "^16.5.0",
+    "eslint": "^9.27.0",
+    "prettier": "^3.5.3",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  },
+  "frameworkVersion": "1.0.0"
+}

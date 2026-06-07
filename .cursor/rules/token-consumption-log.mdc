@@ -1,0 +1,26 @@
+---
+description: Append session activity to TOKEN_CONSUMPTION.md at end of every agent task
+alwaysApply: true
+---
+
+# Token consumption logging
+
+At the **end of every user request** where you did meaningful work (planning, coding, docs, review):
+
+1. **Append one row** to [TOKEN_CONSUMPTION.md](TOKEN_CONSUMPTION.md) in the Session log table (above "### Auto-logged sessions"):
+   - **Date:** today (YYYY-MM-DD)
+   - **Phase:** Planning | Phase 0–4 | Ops | Bugfix | etc.
+   - **Activity:** one-line summary of what you did
+   - **Input/Output/Total:** use `_paste from Usage_` (agent cannot read Cursor token meters)
+   - **Notes:** optional context
+
+2. **Tell the user** in your reply:
+   - That exact token counts must be pasted from Cursor Usage
+   - The command to log them: `npm run log:tokens -- --fill-last -i <input> -o <output>`
+
+3. **Do not invent token numbers.** Never guess or estimate usage.
+
+4. If the user provides token counts in their message, run or document:
+   `npm run log:tokens -- --fill-last -i N -o M -n "note"` and recalculate totals.
+
+5. Skip logging only for trivial one-line answers with no file changes.

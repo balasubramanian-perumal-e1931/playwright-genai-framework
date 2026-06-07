@@ -1,0 +1,16 @@
+{
+  "todoItem": {
+    "text": "Buy groceries",
+    "completed": false
+  },
+  "user": {
+    "id": 1,
+    "name": "Test User",
+    "email": "test@example.com"
+  },
+  "post": {
+    "title": "Test Post",
+    "body": "This is a test post body",
+    "userId": 1
+  }
+}

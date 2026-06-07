@@ -1,0 +1,90 @@
+pipeline {
+    agent any
+
+    parameters {
+        choice(name: 'TEST_ENV', choices: ['dev', 'staging', 'prod'], description: 'Target environment')
+        choice(name: 'SUITE', choices: ['smoke', 'regression', 'all'], description: 'Test suite tag filter')
+        choice(name: 'TYPE', choices: ['ui', 'api', 'all'], description: 'Test type to run')
+        string(name: 'SHARD', defaultValue: '1/1', description: 'Shard index/total e.g. 1/4')
+        string(name: 'PROJECT', defaultValue: 'ui-chromium', description: 'Playwright project for UI tests')
+        booleanParam(name: 'PUBLISH_REPORT', defaultValue: true, description: 'Archive HTML report')
+    }
+
+    environment {
+        CI = 'true'
+        TEST_ENV = "${params.TEST_ENV}"
+        NODE_VERSION = '20'
+    }
+
+    options {
+        timeout(time: 60, unit: 'MINUTES')
+        timestamps()
+        buildDiscarder(logRotator(numToKeepStr: '30'))
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Setup') {
+            steps {
+                sh '''
+                    node --version || true
+                    npm ci
+                    npx playwright install --with-deps chromium
+                '''
+            }
+        }
+
+        stage('Lint') {
+            steps {
+                sh '''
+                    npm run typecheck
+                    npm run lint
+                '''
+            }
+        }
+
+        stage('Run Tests') {
+            steps {
+                script {
+                    if (params.TYPE == 'ui' || params.TYPE == 'all') {
+                        def uiScript = load 'jenkins/scripts/run-ui-tests.groovy'
+                        uiScript.call(params)
+                    }
+                    if (params.TYPE == 'api' || params.TYPE == 'all') {
+                        def apiScript = load 'jenkins/scripts/run-api-tests.groovy'
+                        apiScript.call(params)
+                    }
+                }
+            }
+        }
+
+        stage('Publish Report') {
+            when {
+                expression { params.PUBLISH_REPORT }
+            }
+            steps {
+                script {
+                    def publishScript = load 'jenkins/scripts/publish-report.groovy'
+                    publishScript.call()
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            junit 'test-results/junit.xml'
+            archiveArtifacts artifacts: 'playwright-report/**', allowEmptyArchive: true
+            archiveArtifacts artifacts: 'test-results/**', allowEmptyArchive: true
+            archiveArtifacts artifacts: 'test-results/genai/**', allowEmptyArchive: true
+        }
+        failure {
+            echo 'Test suite failed. Check playwright-report for details.'
+        }
+    }
+}
